@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Terminal | Alpha-7</title>
+    <style>
+        :root {
+            --primary-red: #ff003c;
+            --accent-cyan: #00f2ff;
+            --bg-black: #08080a;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background-color: var(--bg-black); height: 100vh; overflow: hidden; font-family: var(--font-mono); color: white; }
+
+        .scanlines { position: fixed; inset: 0; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); background-size: 100% 3px, 3px 100%; pointer-events: none; z-index: 1000; }
+
+        .screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; transition: all 0.6s ease-in-out; }
+
+        /* --- SCREEN 1: HACKED ALERT --- */
+        #hacked-screen { z-index: 10; background: radial-gradient(circle at center, rgba(255, 0, 60, 0.1) 0%, transparent 70%); }
+        .alert-card { width: 90%; max-width: 600px; padding: 40px; border: 1px solid var(--primary-red); background: rgba(10, 10, 12, 0.95); text-align: center; }
+        .glitch-title { color: var(--primary-red); margin-bottom: 20px; letter-spacing: 5px; animation: pulse 1s infinite; }
+
+        /* --- SCREEN 2: CAMERA BIOMETRICS --- */
+        #camera-screen { z-index: 5; opacity: 0; transform: translateY(50px); pointer-events: none; }
+        .camera-box { width: 400px; padding: 30px; border: 1px solid var(--accent-cyan); background: rgba(0, 242, 255, 0.05); text-align: center; border-radius: 20px; }
+        
+        /* The Camera Viewport */
+        #video-feed {
+            width: 100%; height: 250px; background: #000; border: 2px solid var(--accent-cyan);
+            border-radius: 15px; object-fit: cover; margin-bottom: 20px; filter: grayscale(1) contrast(1.2) brightness(0.8);
+        }
+
+        .scan-bar {
+            position: absolute; width: 100%; height: 2px; background: var(--accent-cyan);
+            box-shadow: 0 0 15px var(--accent-cyan); top: 0; left: 0; animation: scan 3s linear infinite;
+        }
+
+        button { background: transparent; border: 1px solid currentColor; padding: 15px 30px; cursor: pointer; font-family: var(--font-mono); font-weight: bold; transition: 0.3s; }
+        .btn-red { color: var(--primary-red); }
+        .btn-red:hover { background: var(--primary-red); color: white; }
+        .btn-cyan { color: var(--accent-cyan); width: 100%; }
+        .btn-cyan:hover { background: var(--accent-cyan); color: black; box-shadow: 0 0 20px var(--accent-cyan); }
+
+        /* Animations */
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes scan { 0% { top: 0%; } 100% { top: 100%; } }
+        .visible { opacity: 1 !important; transform: translateY(0) !important; pointer-events: auto !important; }
+        .hidden { opacity: 0 !important; transform: scale(0.9) !important; pointer-events: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="scanlines"></div>
+
+    <section id="hacked-screen" class="screen">
+        <div class="alert-card">
+            <h1 class="glitch-title">BREACH DETECTED</h1>
+            <p id="typewriter" style="min-height: 60px; margin-bottom: 30px; color: #ccc;"></p>
+            <button class="btn-red" onclick="startBiometrics()">INITIATE COUNTERMEASURES</button>
+        </div>
+    </section>
+
+    <section id="camera-screen" class="screen">
+        <div class="camera-box">
+            <div style="position: relative; overflow: hidden; border-radius: 15px;">
+                <video id="video-feed" autoplay playsinline></video>
+                <div class="scan-bar"></div>
+            </div>
+            <h2 style="color: var(--accent-cyan); margin-bottom: 10px;">BIOMETRIC SCAN</h2>
+            <p style="font-size: 0.8rem; color: #888; margin-bottom: 25px;">FaceID authentication required to terminate session...</p>
+            <button class="btn-cyan" onclick="finalTermination()">CONFIRM LOGOUT</button>
+        </div>
+    </section>
+
+    <script>
+        const msg = "ALERT: Unauthorized access on kernel level. System lockdown recommended. Identity verification required...";
+        let i = 0;
+
+        function type() {
+            if (i < msg.length) {
+                document.getElementById("typewriter").textContent += msg.charAt(i);
+                i++; setTimeout(type, 40);
+            }
+        }
+
+        async function startBiometrics() {
+            // UI Transition
+            document.getElementById('hacked-screen').classList.add('hidden');
+            document.getElementById('camera-screen').classList.add('visible');
+
+            // Request Camera Access
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                const video = document.getElementById('video-feed');
+                video.srcObject = stream;
+            } catch (err) {
+                console.error("Camera access denied", err);
+                alert("Security Error: Biometric hardware not found or access denied.");
+            }
+        }
+
+        function finalTermination() {
+            document.body.innerHTML = `
+                <div style="height:100vh; display:flex; align-items:center; justify-content:center; background:black; color:var(--accent-cyan);">
+                    <p>> SESSION_PURGED_SUCCESSFULLY. GOODBYE.</p>
+                </div>`;
+            setTimeout(() => location.reload(), 3000);
+        }
+
+        window.onload = type;
+    </script>
+</body>
+</html>
